@@ -1,0 +1,125 @@
+erDiagram
+
+    Usuario {
+        int UsuarioCodigo PK
+        string UsuarioNome
+        string UsuarioEmail
+        string UsuarioSenha
+    }
+
+    Parceiro {
+        int ParceiroCodigo PK
+        string ParceiroNome
+        string ParceiroTipo
+        int UsuarioCodigo
+    }
+
+    TipoPagamento {
+        int TipoPagamentoCodigo PK
+        string TipoPagamentoDescricao
+    }
+
+    TipoPagamentoBanco {
+        int TipoPagamentoCodigo PK
+        int BancoCodigo PK
+    }
+
+    Conta {
+        int ContaCodigo PK
+        string ContaDescricao
+    }
+
+    ParceiroConta {
+        int ParceiroCodigo PK
+        int ContaCodigo PK        
+    }
+
+    Parcela {
+        int ParcelaCodigo PK
+        int ParcelaNumero
+        decimal ParcelaValor
+        date ParcelaDataVencimento
+        int MovimentacaoCodigo FK
+    }
+
+    Movimentacao {
+        int MovimentacaoCodigo PK
+        string MovimentacaoDescricao
+        int ParceiroConta
+        int TipoPagamentoCodigo FK
+        decimal MovimentacaoValor
+        string MovimentacaoTipo
+        date MovimentacaoDataEmissao
+    }
+
+    Pagamento {
+        int PagamentoCodigo PK
+        int ParcelaCodigo FK
+        money PagamentoValor
+        date PagamentoData
+        int TipoPagamentoBanco FK
+    }
+
+    Endereco {
+        int EnderecoCodigo PK
+        string EnderecoCEP
+        string EnderecoRua
+        string EnderecoNumero
+        string EnderecoComplemento
+        string EnderecoBairro
+        string EnderecoCidade
+        string EnderecoEstado
+        int ParceiroCodigo FK
+    }
+
+    Telefone {
+        int TelefoneCodigo PK
+        string TelefoneNumero
+        int ParceiroCodigo FK
+    }
+
+    Log {
+        int LogCodigo PK
+        string LogEntidade
+        int LogEntidadeId
+        string LogAcao
+        string LogDadosAnteriores
+        string LogDadosNovos
+        date LogData
+        int UsuarioCodigo FK
+    }
+
+    Banco {
+        int BancoCodigo PK
+        string BancoDescricao
+        int BancoNumero
+    }
+
+    Juros {
+        int JurosCodigo PK
+        int PagamentoCodigo FK
+        money JurosValor
+    }
+
+    Usuario ||--o{ Log : UsuarioCodigo
+    Usuario ||--o{ Parceiro : UsuarioCodigo
+
+    Parceiro ||--o{ Endereco : ParceiroCodigo
+    Parceiro ||--o{ Telefone : ParceiroCodigo
+    Parceiro ||--o{ ParceiroConta : ParceiroCodigo
+
+    Conta ||--o{ ParceiroConta : ContaCodigo
+
+    Movimentacao ||--o{ Parcela : MovimentacaoCodigo
+
+    ParceiroConta ||--o{ Movimentacao : ParceiroConta
+
+    Banco ||--o{ TipoPagamentoBanco : BancoCodigo
+
+    TipoPagamento ||--o{ TipoPagamentoBanco : TipoPagamentoCodigo
+
+    Pagamento ||--o{ Juros : PagamentoCodigo
+
+    Parcela ||--o{ Pagamento : ParcelaCodigo
+
+    TipoPagamentoBanco ||--o{ Pagamento : TipoPagamentoBanco
