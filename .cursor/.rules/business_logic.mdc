@@ -1,0 +1,116 @@
+---
+alwaysApply: true
+---
+
+## 4. Domínios e Regras de Negócio
+
+### 4.1 Usuário
+
+**Regras:**
+- RN-USR-01: Email deve ser único no sistema.
+- RN-USR-02: Senha armazenada exclusivamente como hash bcrypt (custo mínimo 12).
+- RN-USR-03: Usuário não pode ser excluído se possuir logs vinculados; deve ser inativado.
+- RN-USR-04: Alteração de senha exige confirmação da senha atual.
+
+---
+
+### 4.2 Parceiro
+
+**Regras:**
+- RN-PAR-01: `ParceiroNome` é obrigatório e único por `ParceiroTipo`.
+- RN-PAR-02: `ParceiroTipo` aceita apenas os valores: CLIENTE, FORNECEDOR OU AMBOS.
+- RN-PAR-03: Parceiro com movimentações vinculadas não pode ser excluído (soft delete).
+- RN-PAR-04: Um parceiro pode ter múltiplos endereços e telefones.
+- RN-PAR-05: Um parceiro pode estar vinculado a múltiplas contas via `ParceiroConta`.
+- RN-PAR-06: Não é permitido vincular o mesmo parceiro à mesma conta duas vezes (`UNIQUE ParceiroCodigo + ContaCodigo`).
+- RN-PAR-07: O campo de endereço e telefone são opcionais.
+
+---
+
+### 4.3 Conta
+
+**Regras:**
+- RN-CON-01: `ContaDescricao` é obrigatória e única.
+- RN-CON-02: `ContaTipo` aceita apenas: BANCO, CAIXA, CARTAO, CENTRO_CUSTO.
+- RN-CON-03: Conta com movimentações vinculadas não pode ser excluída (soft delete).
+
+---
+
+### 4.4 Movimentação
+
+**Ciclo de status:** `RASCUNHO → CONFIRMADA → CANCELADA | ESTORNADA`
+
+Transições permitidas:
+- RASCUNHO → CONFIRMADA (confirmar)
+- RASCUNHO → CANCELADA (cancelar antes de confirmar)
+- CONFIRMADA → ESTORNADA (estornar após confirmação, gera nova movimentação inversa)
+- Estados finais: CANCELADA e ESTORNADA não podem transicionar.
+
+**Regras:**
+- RN-MOV-01: `MovimentacaoValor` deve ser maior que zero.
+- RN-MOV-02: `MovimentacaoTipo` aceita apenas: RECEBER, PAGAR.
+- RN-MOV-03: Ao confirmar, o sistema gera automaticamente as `Parcelas` conforme a quantidade informada na criação.
+- RN-MOV-04: Se a movimentação for à vista (1 parcela), `ParcelaDataVencimento` = `MovimentacaoDataEmissao`.
+- RN-MOV-05: Se parcelada, as datas de vencimento são mensais a partir da data de emissão.
+- RN-MOV-06: A soma dos valores das parcelas deve ser igual a `MovimentacaoValor`.
+- RN-MOV-07: `MovimentacaoDataCompetencia` não pode ser anterior a 5 anos da data atual.
+- RN-MOV-08: Movimentação CONFIRMADA ou posterior não pode ter seus dados editados, apenas estornada.
+- RN-MOV-09: O estorno cria uma nova movimentação com tipo inverso, vinculada à original via campo `MovimentacaoOrigemCodigo`.
+- RN-MOV-10: O `ParceiroContaCodigo` informado deve pertencer a um `ParceiroConta` ativo.
+- RN-MOV-11: O primeiro campo deve ser o combo de parceiro/conta, caso o campo `ParceiroTipo` for CLIENTE, o campo `MovimentacaoTipo` deve ser preenchido com RECEBER. Caso o campo `ParceiroTipo` for FORNECEDOR, o campo `MovimentacaoTipo` deve ser preenchido com PAGAR. Caso o campo `ParceiroTipo` for AMBOS, o usuário deve preencher o campo `MovimentacaoTipo`.
+- RN-MOV-12: O combo de parceiro deve conter um filtro de busca por texto, permitindo o usuário busca o parceiro.
+
+---
+
+### 4.5 Parcela
+
+**Ciclo de status:** `PENDENTE → PAGA | VENCIDA | CANCELADA`
+
+Transições permitidas:
+- PENDENTE → PAGA (ao registrar pagamento que quita o valor)
+- PENDENTE → VENCIDA (automático: data de vencimento < hoje e sem pagamento total)
+- VENCIDA → PAGA (pagamento tardio)
+- PENDENTE | VENCIDA → CANCELADA (ao cancelar/estornar a movimentação pai)
+- PAGA e CANCELADA são estados finais.
+
+**Regras:**
+- RN-PAR-01: `ParcelaValor` deve ser maior que zero.
+- RN-PAR-02: `ParcelaNumero` deve ser único dentro da mesma movimentação.
+- RN-PAR-03: Uma parcela CANCELADA não pode receber pagamentos.
+- RN-PAR-04: Uma parcela pode receber múltiplos pagamentos parciais.
+- RN-PAR-05: A parcela é marcada como PAGA quando a soma dos `PagamentoValor` vinculados atingir ou superar `ParcelaValor`.
+- RN-PAR-06: O status VENCIDA é atualizado por job diário (ou verificado em tempo real na consulta).
+
+---
+
+### 4.6 Pagamento
+
+**Ciclo de status:** `PENDENTE → CONFIRMADO | REJEITADO | ESTORNADO`
+
+**Regras:**
+- RN-PAG-01: `PagamentoValor` deve ser maior que zero e não superior ao saldo devedor da parcela.
+- RN-PAG-02: `PagamentoData` não pode ser futura.
+- RN-PAG-03: O `TipoPagamentoBancoCodigo` informado deve ser uma combinação banco+tipo válida e ativa.
+- RN-PAG-04: Apenas pagamentos CONFIRMADOS alteram o status da parcela.
+- RN-PAG-05: Pagamento ESTORNADO deve reverter o saldo da parcela e recalcular seu status.
+- RN-PAG-06: Pagamento CONFIRMADO que exceder o valor da parcela gera saldo a favor (campo `PagamentoSaldoFavor`).
+
+---
+
+### 4.7 Juros
+
+**Regras:**
+- RN-JUR-01: `JurosValor` deve ser maior que zero.
+- RN-JUR-02: `JurosTipo` aceita apenas: MORA, MULTA, CORRECAO.
+- RN-JUR-03: Juros são vinculados a um pagamento, não à parcela diretamente.
+- RN-JUR-04: `JurosData` deve ser igual ou posterior à `ParcelaDataVencimento`.
+- RN-JUR-05: O valor total pago em um pagamento com juros = `PagamentoValor` + soma de `JurosValor`.
+
+---
+
+### 4.8 TipoPagamento e Banco
+
+**Regras:**
+- RN-TPB-01: A combinação `TipoPagamentoCodigo + BancoCodigo` deve ser única em `TipoPagamentoBanco`.
+- RN-TPB-02: `TipoPagamentoBanco` inativo não pode ser usado em novos pagamentos.
+- RN-TPB-03: `BancoNumero` deve ser único.

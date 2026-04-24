@@ -1,0 +1,11 @@
+---
+alwaysApply: false
+---
+
+## 9. Jobs Agendados
+
+| Job | Frequência | Descrição |
+|-----|-----------|-----------|
+| Atualizar parcelas vencidas | Diári | Muda status de PENDENTE → VENCIDA onde `ParcelaDataVencimento < hoje` |
+| Limpeza de logs antigos | Semanal | Remove logs com mais de 2 anos (configurável) |
+| Refresh token expirado | Diário | Remove refresh tokens expirados da tabela |

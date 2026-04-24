@@ -1,0 +1,55 @@
+---
+alwaysApply: true
+---
+
+## 7. Migrations e Seeds
+
+### 7.1 Ordem de criação das tabelas (dependências)
+```
+1.  Usuario
+2.  Log
+3.  MovimentacaoStatus
+4.  MovimentacaoTipo
+5.  ParcelaStatus
+6.  PagamentoStatus
+7.  JurosTipo
+8.  TipoPagamento
+9.  Banco
+10. TipoPagamentoBanco       (+ UNIQUE TipoPagamentoCodigo, BancoCodigo)
+11. Parceiro
+12. Endereco
+13. Telefone
+14. Conta
+15. ParceiroConta            (+ UNIQUE ParceiroCodigo, ContaCodigo)
+16. Movimentacao
+17. Parcela
+18. Pagamento
+19. Juros
+```
+
+### 7.2 Seeds obrigatórios (tabelas de domínio)
+```sql
+-- MovimentacaoStatus
+INSERT INTO "MovimentacaoStatus" VALUES
+  (1, 'RASCUNHO'), (2, 'CONFIRMADA'), (3, 'CANCELADA'), (4, 'ESTORNADA');
+
+-- MovimentacaoTipo
+INSERT INTO "MovimentacaoTipo" VALUES (1, 'PAGAR'), (2, 'RECEBER');
+
+-- ParcelaStatus
+INSERT INTO "ParcelaStatus" VALUES
+  (1, 'PENDENTE'), (2, 'PAGA'), (3, 'VENCIDA'), (4, 'CANCELADA');
+
+-- PagamentoStatus
+INSERT INTO "PagamentoStatus" VALUES
+  (1, 'PENDENTE'), (2, 'CONFIRMADO'), (3, 'REJEITADO'), (4, 'ESTORNADO');
+
+-- JurosTipo
+INSERT INTO "JurosTipo" VALUES (1, 'MORA'), (2, 'MULTA'), (3, 'CORRECAO');
+
+-- ContaTipo (constraint check ou tabela)
+-- BANCO | CAIXA | CARTAO | CENTRO_CUSTO
+
+-- ParceiroTipo (constraint check ou tabela)
+-- CLIENTE | FORNECEDOR | FUNCIONARIO | OUTRO
+```

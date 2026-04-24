@@ -1,0 +1,40 @@
+---
+alwaysApply: true
+---
+
+## 3. Convenções de Desenvolvimento
+
+### 3.1 API REST
+- Todas as rotas sob `/api/v1/`
+- Verbos: GET (listar/buscar), POST (criar), PUT (atualizar), DELETE (remover)
+- Respostas de sucesso: `{ data: ..., meta: { total, page, limit } }`
+- Respostas de erro: `{ error: { code: string, message: string, details?: [] } }`
+- Paginação obrigatória em todas as listagens: `?page=1&limit=20`
+- Ordenação: `?orderBy=campo&order=asc|desc`
+
+### 3.2 Códigos de erro padronizados
+```
+AUTH_REQUIRED        — sem token
+AUTH_INVALID         — token inválido ou expirado
+PERMISSION_DENIED    — sem permissão para a ação
+NOT_FOUND            — recurso não encontrado
+VALIDATION_ERROR     — dados de entrada inválidos
+CONFLICT             — violação de unicidade
+BUSINESS_RULE        — violação de regra de negócio
+INTERNAL_ERROR       — erro inesperado
+```
+
+### 3.3 Autenticação
+- JWT com expiração de 8h
+- Refresh token com expiração de 7 dias (httpOnly cookie)
+- Senha deve ter mínimo 8 caracteres, ao menos 1 número e 1 letra maiúscula
+- Bloqueio após 5 tentativas erradas consecutivas (cooldown de 15 min)
+
+### 3.4 Log de auditoria
+Todo POST, PUT e DELETE bem-sucedido deve gerar um registro em `Log`:
+- `LogEntidade`: nome da tabela afetada
+- `LogEntidadeId`: PK do registro
+- `LogAcao`: CREATE | UPDATE | DELETE
+- `LogDadosAnteriores` / `LogDadosNovos`: JSON serializado
+- `LogData`: timestamp UTC
+- `UsuarioCodigo`: usuário autenticado

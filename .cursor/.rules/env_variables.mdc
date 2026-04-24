@@ -1,0 +1,24 @@
+---
+alwaysApply: false
+---
+## 8. Variáveis de Ambiente
+
+```env
+# Banco
+DATABASE_URL=postgresql://user:password@host:5432/financeiro
+
+# Auth
+JWT_SECRET=<mínimo 32 chars>
+JWT_EXPIRATION=8h
+REFRESH_TOKEN_EXPIRATION=7d
+
+# App
+NODE_ENV=development|test|production
+PORT=3333
+FRONTEND_URL=http://localhost:5173
+
+# Configurações financeiras
+TIMEZONE=America/Sao_Paulo
+MAX_INSTALLMENTS=60
+OVERDUE_CHECK_HOUR=3   # hora em que o job de vencimento roda (UTC)
+```

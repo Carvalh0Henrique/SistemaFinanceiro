@@ -1,0 +1,209 @@
+---
+alwaysApply: true
+---
+
+## 5. Especificação de Telas
+
+### 5.1 Tela: Login
+
+**O que a tela faz:**
+- Formulário com campos Email e Senha.
+- Exibe erro genérico em caso de credenciais inválidas (não informar se é email ou senha).
+- Após 10 tentativas falhas, exibe mensagem de bloqueio temporário com countdown.
+- Redireciona para Dashboard após autenticação bem-sucedida.
+- Link "Esqueci minha senha" (v2).
+
+**Testes desta tela:**
+- [ ] Login com credenciais válidas → redireciona para dashboard
+- [ ] Login com email inexistente → exibe erro genérico
+- [ ] Login com senha errada → exibe erro genérico
+- [ ] Após 10 erros → exibe mensagem de bloqueio
+- [ ] Campo email com formato inválido → erro de validação no frontend
+- [ ] Campo senha vazio → erro de validação no frontend
+- [ ] Token armazenado corretamente após login
+- [ ] Acesso a rota protegida sem token → redireciona para login
+
+---
+
+### 5.2 Tela: Dashboard
+
+**O que a tela faz:**
+- Cards de resumo: Total de receitas do mês, total de despesas do mês, saldo do período, parcelas vencidas a receber.
+- Gráfico de linha: receitas vs despesas nos últimos 6 meses.
+- Lista das 5 parcelas mais próximas do vencimento (PENDENTES).
+- Lista dos 5 últimos pagamentos registrados.
+
+**Testes desta tela:**
+- [ ] Cards exibem valores corretos do mês corrente
+- [ ] Parcelas vencidas exibem badge de alerta
+- [ ] Gráfico renderiza sem erros com dados zerados
+- [ ] Links dos itens nas listas navegam para o detalhe correto
+- [ ] Loading skeleton exibido durante carregamento
+
+---
+
+### 5.3 Tela: Parceiros — Listagem
+
+**O que a tela faz:**
+- Tabela paginada com colunas: Nome, Tipo, Contas vinculadas, Telefone principal, Ações.
+- Filtros: busca por nome, filtro por tipo.
+- Botão "Novo Parceiro" → abre tela de cadastro.
+- Ações por linha: Editar, Visualizar, Inativar (com confirmação).
+- Parceiros inativos exibidos com estilo diferenciado (badge + texto esmaecido).
+
+**Testes desta tela:**
+- [ ] Listagem carrega com paginação correta (20 por página)
+- [ ] Filtro por nome funciona em tempo real (debounce 300ms)
+- [ ] Filtro por tipo filtra corretamente
+- [ ] Inativar parceiro com movimentações → exibe aviso sobre soft delete
+- [ ] Inativar parceiro sem movimentações → remove da listagem de ativos
+- [ ] Botão "Novo Parceiro" navega para o formulário
+- [ ] Listagem vazia exibe estado vazio adequado
+
+---
+
+### 5.4 Tela: Parceiros — Cadastro/Edição
+
+**O que a tela faz:**
+- Campos: Nome (obrigatório), Tipo (select obrigatório), Usuário responsável (select).
+- Seção Endereços: lista de endereços com botão adicionar/remover. Busca por CEP (via API ViaCEP) preenche automaticamente rua, bairro, cidade, estado.
+- Seção Telefones: lista de telefones com botão adicionar/remover. Máscara (XX) XXXXX-XXXX.
+- Seção Contas: multiselect de contas disponíveis para vincular.
+- Botões: Salvar, Cancelar.
+
+**Testes desta tela:**
+- [ ] Salvar sem nome → erro de validação
+- [ ] Salvar sem tipo → erro de validação
+- [ ] Nome duplicado do mesmo tipo → erro de conflito da API
+- [ ] Busca por CEP válido preenche campos automaticamente
+- [ ] Busca por CEP inválido exibe mensagem de erro
+- [ ] Adicionar e remover endereços dinamicamente
+- [ ] Adicionar e remover telefones dinamicamente
+- [ ] Vincular mesma conta duas vezes → erro de unicidade
+- [ ] Edição mantém dados pré-preenchidos
+- [ ] Salvar com sucesso → redireciona para listagem com toast de confirmação
+
+---
+
+### 5.5 Tela: Contas — Listagem e Cadastro
+
+**O que a tela faz:**
+- Tabela com colunas: Descrição, Tipo, Parceiros vinculados.
+- Formulário de cadastro em modal (descrição, tipo).
+
+**Testes desta tela:**
+- [ ] Criar conta sem descrição → erro de validação
+- [ ] Criar conta com descrição duplicada → erro de conflito
+- [ ] Tipo deve ser uma das opções válidas
+- [ ] Excluir conta com parceiros vinculados → soft delete com aviso
+- [ ] Excluir conta sem vínculo → remove permanentemente
+
+---
+
+### 5.6 Tela: Movimentações — Listagem
+
+**O que a tela faz:**
+- Tabela paginada com colunas: Descrição, Tipo, Status, Parceiro/Conta, Valor, Data de emissão, Data competência, Ações.
+- Filtros: tipo (pagar/receber), status, período de emissão, período de competência, parceiro.
+- Badge de status com cor: RASCUNHO (cinza), CONFIRMADA (azul), CANCELADA (vermelho), ESTORNADA (laranja).
+- Ações por linha: Visualizar, Editar (apenas RASCUNHO), Confirmar (RASCUNHO), Cancelar (RASCUNHO), Estornar (CONFIRMADA).
+
+**Testes desta tela:**
+- [ ] Filtro por período funciona corretamente
+- [ ] Filtro por status funciona corretamente
+- [ ] Ação "Editar" visível apenas para RASCUNHO
+- [ ] Ação "Estornar" visível apenas para CONFIRMADA
+- [ ] Confirmar movimentação → status muda e parcelas são geradas
+- [ ] Cancelar movimentação → status muda e parcelas são canceladas
+- [ ] Estornar → abre modal de confirmação antes de prosseguir
+
+---
+
+### 5.7 Tela: Movimentações — Cadastro/Edição
+
+**O que a tela faz:**
+- Campos: Parceiro/Conta (select combinado de ParceiroConta), Descrição, Tipo (RECEITA/DESPESA), Forma de pagamento (select TipoPagamento), Valor total, Data de emissão, Data de competência.
+- Seção Parcelamento: número de parcelas (1 a 60), distribuição automática do valor, data de vencimento da primeira parcela. Tabela editável com as parcelas geradas (valor e vencimento editáveis).
+- A soma das parcelas é validada em tempo real contra o valor total.
+- Filtro no combo de parceiro.
+
+**Testes desta tela:**
+- [ ] Valor total zero ou negativo → erro de validação
+- [ ] Número de parcelas inválido (0, negativo, >60) → erro
+- [ ] Soma das parcelas ≠ valor total → erro em tempo real
+- [ ] Data de competência anterior a 5 anos → erro
+- [ ] Salvar como RASCUNHO → não gera parcelas ainda
+- [ ] Parceiro/Conta inativo não aparece no select
+- [ ] Edição de movimentação CONFIRMADA → todos os campos bloqueados
+- [ ] Parcelamento mensal calcula datas corretamente (respeitando fins de mês)
+
+---
+
+### 5.8 Tela: Movimentações — Detalhe
+
+**O que a tela faz:**
+- Exibe todos os dados da movimentação e histórico de status.
+- Lista de parcelas com status, valor, vencimento e valor pago.
+- Cada parcela tem botão "Registrar Pagamento" (se PENDENTE ou VENCIDA).
+- Parcelas VENCIDAS destacadas com cor de alerta.
+
+**Testes desta tela:**
+- [ ] Parcela VENCIDA exibe badge vermelho
+- [ ] Parcela PAGA exibe valor pago e data
+- [ ] Botão "Registrar Pagamento" ausente em parcelas CANCELADAS e PAGAS
+- [ ] Link para voltar à listagem funciona
+
+---
+
+### 5.9 Tela: Registrar Pagamento (Modal)
+
+**O que a tela faz:**
+- Abre como modal a partir da parcela.
+- Exibe: valor da parcela, valor já pago, saldo devedor.
+- Campos: Valor do pagamento (máx = saldo devedor), Data do pagamento, Banco + Tipo de pagamento (select de TipoPagamentoBanco).
+- Seção opcional Juros: botão "Adicionar juro", campos tipo (MORA/MULTA/CORRECAO) e valor.
+- Após salvar, atualiza status da parcela automaticamente.
+
+**Testes desta tela:**
+- [ ] Valor do pagamento > saldo devedor → erro de validação
+- [ ] Valor do pagamento zero ou negativo → erro
+- [ ] Data futura → erro de validação
+- [ ] Banco + tipo inativo → não aparece no select
+- [ ] Juros com valor zero → erro de validação
+- [ ] Pagamento parcial → parcela permanece PENDENTE/VENCIDA
+- [ ] Pagamento total → parcela muda para PAGA
+- [ ] Pagamento com juros → valores totalizados corretamente no resumo
+- [ ] Salvar → toast de confirmação e modal fecha
+
+---
+
+### 5.10 Tela: Relatórios
+
+**O que a tela faz:**
+- Relatório de Fluxo de Caixa: receitas vs despesas por período, agrupado por semana/mês.
+- Relatório de Inadimplência: parcelas vencidas agrupadas por parceiro, com dias de atraso.
+- Relatório de Pagamentos: histórico de pagamentos com filtros por período, banco, tipo.
+- Exportação em CSV para todos os relatórios.
+
+**Testes desta tela:**
+- [ ] Fluxo de caixa com período sem dados → gráfico vazio com mensagem
+- [ ] Relatório de inadimplência lista apenas parcelas VENCIDAS
+- [ ] Dias de atraso calculados corretamente
+- [ ] Exportação CSV gera arquivo com dados corretos
+- [ ] Filtros aplicados refletem no CSV exportado
+
+---
+
+### 5.11 Tela: Configurações
+
+**O que a tela faz:**
+- Gestão de Bancos (CRUD): descrição, número.
+- Gestão de Tipos de Pagamento (CRUD): descrição.
+- Gestão de TipoPagamentoBanco: vincular/desvincular tipo de pagamento a banco, ativar/inativar.
+- Acesso restrito ao perfil Administrador.
+
+**Testes desta tela:**
+- [ ] Operador não vê o menu de Configurações
+- [ ] Criar banco com número duplicado → erro de conflito
+- [ ] Inativar TipoPagamentoBanco em uso → exibe aviso
+- [ ] CRUD de tipo de pagamento funciona corretamente

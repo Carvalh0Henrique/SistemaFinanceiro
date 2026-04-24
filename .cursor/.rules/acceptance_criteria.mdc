@@ -1,0 +1,15 @@
+---
+alwaysApply: true
+---
+
+## 10. Critérios de Aceite Gerais
+
+- Toda operação de escrita registra log de auditoria.
+- Toda listagem tem paginação funcional.
+- Toda tela tem estado de loading, estado de erro e estado vazio tratados.
+- Nenhum dado sensível (senha, token) trafega em logs de aplicação.
+- Datas são sempre armazenadas em UTC e exibidas no fuso configurado.
+- Valores monetários são armazenados como `NUMERIC(15,2)` no banco, nunca como `float`.
+- O sistema responde em menos de 500ms para 95% das requisições em carga normal.
+- Formulários com mais de 3 campos têm validação em tempo real (onChange).
+- Erros de API são exibidos ao usuário de forma legível, nunca mensagens técnicas.

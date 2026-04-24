@@ -1,0 +1,49 @@
+---
+alwaysApply: true
+---
+
+## 6. Plano de Testes por Camada
+
+### 6.1 Testes unitários (backend — services)
+
+Cada service deve ter testes cobrindo:
+- Caminho feliz (happy path)
+- Violações de cada regra de negócio listada na seção 4
+- Comportamento com dados nulos/vazios
+- Transições de status inválidas
+
+**Exemplo de casos para `movimentacaoService.confirmar()`:**
+```
+✓ Confirma movimentação RASCUNHO e gera parcelas
+✓ Parcelas geradas somam o valor total
+✓ Datas de vencimento respeitam o parcelamento mensal
+✗ Lança BUSINESS_RULE ao tentar confirmar movimentação já CONFIRMADA
+✗ Lança BUSINESS_RULE ao tentar confirmar movimentação CANCELADA
+✗ Lança NOT_FOUND para movimentação inexistente
+```
+
+### 6.2 Testes de integração (backend — rotas)
+
+Usar banco de dados de teste (PostgreSQL em Docker) com migrations e seeds.
+Cobrir:
+- Autenticação (token ausente, expirado, inválido)
+- Paginação e filtros
+- Retorno correto de status HTTP (200, 201, 400, 401, 403, 404, 409, 422)
+- Geração de log de auditoria após operações de escrita
+
+### 6.3 Testes de componente (frontend)
+
+Cobrir:
+- Renderização correta de estados (loading, erro, vazio, preenchido)
+- Validações de formulário visíveis ao usuário
+- Interações de usuário (cliques, submits, navegação)
+
+### 6.4 Testes E2E (Playwright)
+
+Fluxos obrigatórios:
+```
+1. Login → Dashboard
+2. Cadastrar parceiro completo (com endereço e telefone)
+3. Criar movimentação → Confirmar → Registrar pagamento total → verificar parcela PAGA
+4. Criar movimentação → Estornar → verificar movimentação inversa criada
+5. Parcela vencida → Registrar pagamento com juros → verificar status

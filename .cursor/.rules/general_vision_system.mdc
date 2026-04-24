@@ -1,0 +1,11 @@
+---
+alwaysApply: true
+---
+
+## 1. Visão Geral do Sistema
+
+Sistema financeiro para gestão de movimentações, parcelamentos e pagamentos vinculados a parceiros (clientes/fornecedores). Opera com rastreabilidade completa via log de auditoria e suporte a múltiplos bancos e formas de pagamento.
+
+**Perfis de usuário (v1):** Administrador e Operador.  
+**Idioma:** Português brasileiro.  
+**Fuso horário:** Configurável por instância, padrão America/Sao_Paulo.

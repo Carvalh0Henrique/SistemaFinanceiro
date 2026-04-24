@@ -1,0 +1,61 @@
+---
+alwaysApply: true
+---
+
+## 1. Princípios Fundamentais
+
+- Security by Design: A segurança deve ser considerada na fase de planejamento de qualquer nova feature, e não apenas testada no final.
+- Privilégio Mínimo (Least Privilege): Componentes, serviços, contêineres e usuários devem ter apenas as permissões estritamente necessárias para executar suas funções.
+- Defesa em Profundidade: Múltiplas camadas de segurança devem ser implementadas (ex: validação no front-end + validação rigorosa no back-end + restrições de banco de dados).
+
+---
+
+## 2. Segurança no Back-end (APIs e Lógica de Negócio)
+
+- Validação de Input: Todo e qualquer dado proveniente do cliente (body, query params, headers) deve ser tipado e validado antes de ser processado. Nunca confie nos dados do usuário.
+- Prevenção contra Injeção:
+- Utilize ORMs ou Prepared Statements (queries parametrizadas) para todas as interações com o banco de dados (seja Postgres, SQL Server, etc.). Nunca concatene strings para formar queries SQL.
+- Autenticação e Autorização:
+- Implemente frameworks robustos de mercado para gestão de acessos (ex: Spring Security em ecossistemas Java ou middlewares dedicados como Helmet e Passport em Node.js).
+- Valide permissões (RBAC/ABAC) em todos os endpoints sensíveis. O fato de um botão estar oculto no front-end não impede uma requisição direta à API.
+- Gestão de Tokens (JWT): * Tokens devem ter tempo de expiração curto (short-lived).
+- Implemente uma estratégia de Refresh Tokens e mantenha o segredo (secret) rotacionado e em variáveis de ambiente seguras.
+- Rate Limiting e Throttling: Proteja as APIs públicas contra ataques de força bruta e DDoS limitando o número de requisições por IP/usuário.
+
+---
+
+## 3. Segurança no Front-end e Mobile
+
+- Proteção contra XSS (Cross-Site Scripting): * Utilize os mecanismos nativos de frameworks modernos (como o DomSanitizer do Angular ou equivalentes no React Native) que escapam o HTML por padrão. Cuidado redobrado ao usar métodos que injetam HTML bruto.
+- Armazenamento de Dados Sensíveis:
+- Web: Não armazene tokens JWT de acesso no localStorage. Prefira cookies HttpOnly e Secure.
+- Mobile: Nunca salve credenciais, tokens de API ou dados de pacientes/usuários em AsyncStorage comum. Utilize bibliotecas nativas de cofre seguro (ex: Keychain no iOS e Keystore no Android).
+- Gestão de Estado e Cache: Limpe o estado da aplicação e dados em cache imediatamente após o logout do usuário.
+
+---
+
+## 4. Banco de Dados e Criptografia
+
+- Criptografia em Trânsito: Todo o tráfego de dados, seja em redes externas ou internas, deve trafegar sobre HTTPS/TLS.
+- Criptografia em Repouso: Senhas nunca devem ser salvas em texto puro. Utilize algoritmos de hash fortes com salt (ex: bcrypt, Argon2).
+- Camuflagem de Dados (Data Masking): Logs da aplicação e retornos de erro da API jamais devem expor senhas, chaves de API, dados financeiros ou stack traces completos.
+
+---
+
+## 5. Infraestrutura, Contêineres e Automação
+
+Segurança em Contêineres (Docker):
+- Nunca rode processos dentro do contêiner como usuário root. Crie um usuário com privilégios limitados no Dockerfile.
+- Utilize imagens base oficiais e enxutas (como Alpine) para reduzir a superfície de ataque.
+
+Gerenciamento de Segredos:
+- Arquivos .env ou configurações que contenham senhas e chaves de APIs nunca devem ser comitados no controle de versão (adicione-os ao .gitignore).
+- Em ambientes de automação (como n8n) e CI/CD, utilize gerenciadores de segredos injetados em tempo de execução.
+
+---
+
+## 6. Auditoria e CI/CD (Pipeline de Segurança)
+
+- SCA (Software Composition Analysis): Mantenha uma verificação automatizada para alertar sobre dependências (pacotes npm, dependências do Maven/Gradle) com vulnerabilidades conhecidas.
+- SAST (Static Application Security Testing): Integre ferramentas de análise de código estático no pipeline para bloquear pull requests que contenham código inseguro.
+- Atualizações Constantes: Estabeleça uma rotina para atualização de frameworks, bibliotecas e imagens de infraestrutura.
